@@ -1,0 +1,475 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Oma-Brücke</title>
+<meta name="theme-color" content="#0a52c7">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Oma-Brücke">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=JetBrains+Mono:wght@700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, tender: a tool for grandparents, calm and very clear
+   IDEA a big-button senior phone home screen, in Kompass bento tiles
+   PICTURE the four huge tiles themselves, with family faces on the first one
+   COLOUR white ground, near-black ink, blue family, violet photos, green pills, red emergency
+   TYPE Atkinson Hyperlegible (made for low vision) + JetBrains Mono for clock and times
+   LAYOUT phone: clock, then family tile full width, photos+pills side by side, emergency full width; laptop: same, centred at 920px */
+:root{--bg:#fff;--surf:#eef1f5;--line:#7d8794;--ink:#0a0c10;--ink2:#2b313a;--fam:#0a52c7;--pho:#6a32c2;--med:#08703a;--sos:#c00f2a;--warn:#a34a00;--focus:#ffb000;--on:#fff;color-scheme:light}
+:root[data-look=dark]{--bg:#0b0e13;--surf:#171c24;--line:#5b6573;--ink:#f5f7fa;--ink2:#cfd6de;--fam:#1f63d8;--pho:#7a43d4;--med:#0b7d42;--sos:#d01733;--warn:#ffb15c;color-scheme:dark}
+@media (prefers-color-scheme:dark){:root[data-look=auto]{--bg:#0b0e13;--surf:#171c24;--line:#5b6573;--ink:#f5f7fa;--ink2:#cfd6de;--fam:#1f63d8;--pho:#7a43d4;--med:#0b7d42;--sos:#d01733;--warn:#ffb15c;color-scheme:dark}}
+html{font-size:20px}
+html[data-size=xl]{font-size:24px}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 1rem/1.4 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+#app{max-width:920px;margin:0 auto;padding:1rem max(4vw,16px,env(safe-area-inset-right,0px)) calc(1.5rem + env(safe-area-inset-bottom,0px)) max(4vw,16px,env(safe-area-inset-left,0px))}
+button,a.btn,input,select,textarea{font:inherit;color:inherit}
+button,a.btn{cursor:pointer;border:0;border-radius:22px;min-height:3.6rem;padding:.6rem 1.1rem;display:inline-flex;align-items:center;justify-content:center;gap:.6rem;text-decoration:none;font-weight:700;line-height:1.15;text-align:center}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:5px solid var(--focus);outline-offset:3px}
+button:active,a.btn:active{transform:scale(.98)}
+.mono{font-family:"JetBrains Mono",ui-monospace,monospace;font-weight:700}
+svg.i{width:1.6em;height:1.6em;flex:none;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.top{padding:.4rem 0 1rem}
+.clock{font-size:clamp(3.4rem,15vw,5.2rem);line-height:1;letter-spacing:-.03em}
+.date{font-size:1.5rem;font-weight:700;margin-top:.3rem}
+.hello{font-size:1.2rem;color:var(--ink2);margin-top:.15rem}
+.demo{background:var(--surf);border:2px dashed var(--line);border-radius:16px;padding:.5rem .8rem;margin-bottom:1rem;font-size:.9rem}
+.tiles{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.8rem}
+.tile{flex-direction:column;align-items:flex-start;justify-content:space-between;color:var(--on);border-radius:28px;padding:.9rem;min-height:9rem;text-align:left}
+.tile .tl{font-size:min(1.65rem,6.6vw);line-height:1.05;hyphens:auto}
+.tile .ts{font-size:1rem;font-weight:400;opacity:.95}
+.tile svg.i{width:2.6rem;height:2.6rem;stroke-width:2.4}
+.t-fam{background:var(--fam);grid-column:1/-1;min-height:10rem}
+.t-pho{background:var(--pho)}
+.t-med{background:var(--med)}
+.t-sos{background:var(--sos);grid-column:1/-1;flex-direction:row;align-items:center;justify-content:flex-start;min-height:6.5rem}
+.t-sos .tl{font-size:1.9rem}
+.faces{display:flex;gap:.4rem;margin-top:.4rem}
+.faces .av{width:3.3rem;height:3.3rem;border:3px solid #fff;font-size:1.1rem}
+.famrow{display:flex;justify-content:space-between;align-items:flex-end;width:100%;gap:.6rem;flex-wrap:wrap}
+.setup-link{margin-top:1.2rem;width:100%;background:transparent;border:2px solid var(--line);color:var(--ink2);min-height:3.2rem;font-weight:400;font-size:.95rem}
+.bar{display:flex;align-items:center;gap:.8rem;margin:0 0 1rem;position:sticky;top:0;background:var(--bg);padding:.4rem 0;z-index:5}
+.bar h1{font-size:min(1.7rem,6.4vw);margin:0;line-height:1.1;hyphens:auto;overflow-wrap:break-word}
+.back{background:var(--surf);border:2px solid var(--line);flex:none;font-size:1.1rem;padding-inline:.8rem}
+.av{width:6rem;height:6rem;border-radius:50%;background:#5a6b80 center/cover no-repeat;display:inline-flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:2rem;flex:none}
+.card{background:var(--surf);border:2px solid var(--line);border-radius:26px;padding:1rem;margin-bottom:1rem}
+.person{display:grid;grid-template-columns:auto minmax(0,1fr);gap:.4rem 1rem;align-items:center}
+.person .nm{font-size:1.7rem;font-weight:700;line-height:1.1}
+.person .rl{color:var(--ink2);font-size:1.1rem}
+.person .num{color:var(--ink2);font-size:1rem;margin-top:.2rem}
+.acts{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(9rem,1fr));gap:.7rem;margin-top:.6rem}
+.acts a.btn{min-height:4.4rem;font-size:1.3rem;color:#fff}
+.b-call{background:var(--med)}
+.b-video{background:#0d6e63}
+.empty{text-align:center;padding:2rem 1rem;font-size:1.2rem;color:var(--ink2)}
+.hint{font-size:.95rem;color:var(--ink2)}
+.photo{position:relative;background:#111;border-radius:26px;overflow:hidden;height:min(62vh,640px);display:flex;align-items:center;justify-content:center;touch-action:pan-y}
+.photo img{max-width:100%;max-height:100%;object-fit:contain;user-select:none;-webkit-user-drag:none}
+.cap{font-size:1.5rem;font-weight:700;text-align:center;margin:.7rem 0}
+.nav3{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:.7rem;align-items:center}
+.nav3 button{background:var(--pho);color:#fff;min-height:4.6rem;font-size:1.4rem}
+.nav3 svg.i{width:2.4rem;height:2.4rem;stroke-width:3}
+@media (max-width:560px){.wide{display:none}}
+.cnt{font-size:1.2rem;min-width:4.5rem;text-align:center}
+.show{width:100%;margin-top:.8rem;background:var(--surf);border:2px solid var(--line);font-size:1.15rem}
+.dose{display:grid;grid-template-columns:auto minmax(0,1fr);gap:.2rem 1rem;align-items:start}
+.dose .tm{font-size:2rem;line-height:1.1}
+.dose .mn{font-size:1.5rem;font-weight:700;line-height:1.15}
+.dose .md{color:var(--ink2);font-size:1.1rem}
+.dose .go{grid-column:1/-1;margin-top:.7rem;width:100%;min-height:4.6rem;font-size:1.45rem;background:var(--med);color:#fff}
+.dose.due{border-color:var(--warn);border-width:4px}
+.dose .flag{color:var(--warn);font-weight:700;font-size:1.1rem}
+.dose.done{opacity:.95}
+.done-row{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:.6rem;flex-wrap:wrap;margin-top:.5rem;font-size:1.25rem;font-weight:700;color:var(--med)}
+:root[data-look=dark] .done-row{color:#5fd68f}
+.undo{background:transparent;border:2px solid var(--line);min-height:3rem;font-size:.95rem;font-weight:400}
+.prog{font-size:1.25rem;margin:-.4rem 0 1rem;color:var(--ink2)}
+a.btn.sos112{font-size:1.5rem;display:flex;flex-direction:column;width:100%;background:var(--sos);color:#fff;border-radius:30px;min-height:11rem;margin-bottom:1rem}
+.sos112 .big{font-size:4.2rem;line-height:1}
+.sos112 .sub{font-size:1.3rem;font-weight:400}
+a.btn.rel{display:flex;width:100%;justify-content:flex-start;background:var(--med);color:#fff;border-radius:30px;min-height:7rem;margin-bottom:1rem;font-size:1.6rem;text-align:left;padding:1rem}
+.rel .av{width:4.6rem;height:4.6rem;border:3px solid #fff;font-size:1.5rem}
+.rel small{display:block;font-size:1.05rem;font-weight:400}
+dl.info{display:grid;grid-template-columns:minmax(0,1fr);gap:.1rem;margin:0}
+dl.info dt{font-size:.95rem;color:var(--ink2);margin-top:.6rem}
+dl.info dd{margin:0;font-size:1.3rem;font-weight:700;overflow-wrap:anywhere}
+.pin{text-align:center}
+.dots{display:flex;justify-content:center;gap:1rem;margin:1rem 0 1.4rem}
+.dots i{width:1.4rem;height:1.4rem;border-radius:50%;border:3px solid var(--ink)}
+.dots i.f{background:var(--ink)}
+.keys{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.7rem;max-width:22rem;margin:0 auto}
+.keys button{background:var(--surf);border:2px solid var(--line);min-height:4.4rem;font-size:1.9rem}
+.msg{min-height:1.6rem;font-weight:700;color:var(--sos);margin:.4rem 0}
+:root[data-look=dark] .msg{color:#ff7a8a}
+.rows{display:grid;gap:.7rem}
+.row{justify-content:space-between;width:100%;background:var(--surf);border:2px solid var(--line);font-size:1.25rem;text-align:left;min-height:4.2rem}
+.row span.c{font-weight:400;color:var(--ink2);font-size:1rem}
+.primary{background:var(--fam);color:#fff;width:100%;font-size:1.25rem}
+.ghost{background:transparent;border:2px solid var(--line)}
+.danger{background:var(--sos);color:#fff}
+label.f{display:block;margin:.9rem 0 .3rem;font-weight:700;font-size:1.05rem}
+input[type=text],input[type=tel],input[type=time],select,textarea{width:100%;font-size:1.15rem;padding:.7rem .8rem;border:2px solid var(--line);border-radius:14px;background:var(--bg);min-height:3.4rem}
+.chk{display:flex;gap:.7rem;align-items:center;margin:.9rem 0;font-size:1.1rem}
+.chk input{width:1.8rem;height:1.8rem;accent-color:var(--fam)}
+.line{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap}
+.line>*{flex:1 1 auto}
+.sm{min-height:3rem;padding:.4rem .8rem;font-size:.95rem;flex:0 0 auto}
+.btns{display:grid;grid-template-columns:repeat(auto-fit,minmax(9rem,1fr));gap:.7rem;margin-top:1.2rem}
+.thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(10rem,1fr));gap:.8rem}
+.thumb{background:var(--surf);border:2px solid var(--line);border-radius:18px;padding:.5rem}
+.thumb img{width:100%;height:8rem;object-fit:cover;border-radius:12px;display:block;background:#111}
+.thumb input{margin-top:.4rem;font-size:1rem;min-height:2.8rem}
+.thumb .line{margin-top:.4rem;gap:.3rem}
+.seg{display:grid;grid-template-columns:repeat(auto-fit,minmax(7rem,1fr));gap:.5rem}
+.seg button{background:var(--surf);border:2px solid var(--line);font-size:1.05rem}
+.seg button[aria-pressed=true]{background:var(--fam);border-color:var(--fam);color:#fff}
+.file{position:relative;overflow:hidden}
+.file input{position:absolute;inset:0;opacity:0;cursor:pointer}
+#alarm{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:1rem}
+#alarm .box{background:var(--bg);color:var(--ink);border:5px solid var(--med);border-radius:30px;padding:1.4rem;max-width:34rem;width:100%;text-align:center}
+#alarm .tm{font-size:3rem}
+#alarm h2{font-size:2rem;margin:.3rem 0}
+#alarm p{font-size:1.3rem;margin:.3rem 0 1rem}
+#alarm .go{width:100%;min-height:5rem;font-size:1.6rem;background:var(--med);color:#fff;margin-bottom:.7rem}
+#alarm .later{width:100%;background:var(--surf);border:2px solid var(--line);font-size:1.2rem}
+.welcome{text-align:center;padding-top:1.5rem}
+.welcome h1{font-size:2.4rem;line-height:1.05;margin:.6rem 0}
+.welcome p{font-size:1.2rem;color:var(--ink2)}
+.logo{width:7rem;height:7rem}
+@media (max-width:600px){html[data-size=xl] .tiles{grid-template-columns:minmax(0,1fr)}html[data-size=xl] .tile{min-height:7rem}html[data-size=xl] .tile .tl{font-size:1.5rem}html[data-size=xl] .faces .av{width:2.8rem;height:2.8rem}}
+@media (min-width:720px){.tile{min-height:11rem}.t-fam{min-height:12rem}.tile .tl{font-size:2rem}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+
+<div id="app" aria-live="polite"></div>
+<div id="alarm" hidden></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+document.documentElement.lang='de';
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Math.random().toString(36).slice(2,10);
+const ICON={
+ phone:'<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/>',
+ video:'<rect x="2" y="6" width="13" height="12" rx="2"/><path d="m15 10 6-3v10l-6-3"/>',
+ photo:'<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/>',
+ pill:'<path d="M10.5 20.5a5 5 0 0 1-7-7l6-6a5 5 0 0 1 7 7z"/><path d="m8.5 8.5 7 7"/>',
+ sos:'<circle cx="12" cy="12" r="9"/><path d="M12 7v10M7 12h10"/>',
+ people:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><circle cx="17" cy="9" r="2.6"/><path d="M16 14a5 5 0 0 1 6 5"/>',
+ back:'<path d="M15 5l-7 7 7 7"/>',
+ gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1"/>',
+ check:'<path d="m4 12 5 5L20 6"/>',
+ left:'<path d="M15 5l-7 7 7 7"/>',right:'<path d="m9 5 7 7-7 7"/>',
+ heart:'<path d="M12 20s-7-4.5-9-9a4.5 4.5 0 0 1 9-2 4.5 4.5 0 0 1 9 2c-2 4.5-9 9-9 9z"/>'
+};
+const ic=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${ICON[n]}</svg>`;
+
+/* ---------- Speicher: IndexedDB, sonst nur im Arbeitsspeicher ---------- */
+const DB={db:null,mem:new Map(),
+ open(){return new Promise(res=>{try{const r=indexedDB.open('oma-bruecke',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>{this.db=r.result;res()};r.onerror=()=>res()}catch(e){res()}})},
+ tx(mode,fn){return new Promise(res=>{if(!this.db)return res(fn(null));try{const t=this.db.transaction('kv',mode);const st=t.objectStore('kv');const q=fn(st);t.oncomplete=()=>res(q&&q.result);t.onerror=()=>res(undefined)}catch(e){res(fn(null))}})},
+ get(k){return this.db?this.tx('readonly',s=>s?s.get(k):this.mem.get(k)):Promise.resolve(this.mem.get(k))},
+ set(k,v){this.mem.set(k,v);return this.db?this.tx('readwrite',s=>s&&s.put(v,k)):Promise.resolve()},
+ del(k){this.mem.delete(k);return this.db?this.tx('readwrite',s=>s&&s.delete(k)):Promise.resolve()},
+ clear(){this.mem.clear();return this.db?this.tx('readwrite',s=>s&&s.clear()):Promise.resolve()}
+};
+const fresh=()=>({contacts:[],photos:[],meds:[],em:{contact:'',name:'',address:'',blood:'',allergies:'',illness:'',notes:''},set:{owner:'',size:'l',look:'light',tone:true},pin:'',demo:false,started:false});
+let D=fresh(),LOG={},IMG=new Map();
+const save=()=>DB.set('data',D);
+const saveLog=()=>DB.set('log',LOG);
+async function putImg(dataUrl){const id='img_'+uid();IMG.set(id,dataUrl);await DB.set(id,dataUrl);return id}
+async function dropImg(id){if(!id)return;IMG.delete(id);await DB.del(id)}
+
+/* ---------- Hilfen ---------- */
+const pad=n=>String(n).padStart(2,'0');
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const nowMin=()=>{const d=new Date();return d.getHours()*60+d.getMinutes()};
+const toMin=t=>{const [h,m]=String(t).split(':').map(Number);return h*60+(m||0)};
+const telHref=n=>'tel:'+String(n).replace(/[^\d+]/g,'');
+function waNum(n){let d=String(n).replace(/[^\d+]/g,'');if(d.startsWith('+'))d=d.slice(1);else if(d.startsWith('00'))d=d.slice(2);else if(d.startsWith('0'))d='49'+d.slice(1);return d}
+const initials=n=>String(n||'?').trim().split(/\s+/).map(w=>w[0]).slice(0,2).join('').toUpperCase();
+function av(c,cls='av'){const src=c&&c.img&&IMG.get(c.img);return `<span class="${cls}" style="${src?`background-image:url('${src}')`:''}" aria-hidden="true">${src?'':esc(initials(c&&c.name))}</span>`}
+const contact=id=>D.contacts.find(c=>c.id===id);
+function doses(){const out=[];D.meds.forEach(m=>(m.times||[]).forEach(t=>{if(t)out.push({key:m.id+'@'+t,t,m})}));return out.sort((a,b)=>toMin(a.t)-toMin(b.t))}
+const takenLog=()=>LOG[today()]||{};
+function nextDose(){const tk=takenLog();return doses().find(d=>!tk[d.key])}
+async function sha(s){try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('oma:'+s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){return 'p:'+s}}
+function readImg(file,max){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.85))};im.onerror=rej;im.src=r.result};r.onerror=rej;r.readAsDataURL(file)})}
+function applyLook(){const r=document.documentElement;r.dataset.look=D.set.look||'light';r.dataset.size=D.set.size||'l'}
+
+/* ---------- Ansichten und Navigation ---------- */
+let view={v:'home',a:null},stack=[],unlocked=false,edit=null,phIdx=0,showTimer=null;
+function go(v,a=null){stack.push(view);view={v,a};try{history.pushState({n:stack.length},'')}catch(e){}render();scrollTo(0,0)}
+function back(){if(!stack.length){view={v:'home'};}else view=stack.pop();if(!String(view.v).startsWith('s-')&&view.v!=='pin')unlocked=false;stopShow();render();scrollTo(0,0)}
+function home(){stack=[];view={v:'home'};unlocked=false;stopShow();render();scrollTo(0,0)}
+addEventListener('popstate',()=>{if(stack.length)back()});
+const bar=(t,h=false)=>`<div class="bar"><button class="back" data-act="${h?'home':'back'}">${ic('back')} Zurück</button><h1>${esc(t)}</h1></div>`;
+
+const V={};
+V.welcome=()=>`<div class="welcome">
+ <svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#0a52c7"/><path d="M10 40c8-14 36-14 44 0" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/><path d="M18 40v8M32 34v14M46 40v8" stroke="#fff" stroke-width="5" stroke-linecap="round"/><circle cx="32" cy="20" r="6" fill="#ffb000"/></svg>
+ <h1>Willkommen bei der Oma-Brücke</h1>
+ <p>Diese App verbindet mit der Familie: anrufen, Fotos ansehen, Tabletten nicht vergessen, Hilfe rufen.</p>
+ <p>Zuerst richtet ein Familienmitglied die App ein. Alle Daten bleiben nur auf diesem Gerät.</p>
+ <div class="rows" style="margin-top:1.4rem"><button class="primary" data-act="setup">${ic('gear')} Jetzt einrichten</button><button class="row" style="justify-content:center" data-act="demo">Erst mit Beispiel ansehen</button></div></div>`;
+
+V.home=()=>{
+ const d=new Date(),h=d.getHours();
+ const greet=(h<11?'Guten Morgen':h<17?'Guten Tag':'Guten Abend')+(D.set.owner?', '+esc(D.set.owner):'');
+ const nd=nextDose(),ds=doses();
+ const medTxt=!ds.length?'Noch nichts eingetragen':nd?(toMin(nd.t)<=nowMin()?'Jetzt fällig: '+nd.t+' Uhr':'Nächste: '+nd.t+' Uhr'):'✓ Heute alles genommen';
+ const n=D.contacts.length;
+ return `<div class="top"><div class="clock mono" id="clk">${pad(h)}:${pad(d.getMinutes())}</div>
+ <div class="date">${d.toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'})}</div><div class="hello">${greet}</div></div>
+ ${D.demo?'<div class="demo">Das sind Beispiel-Daten. Unter „Einrichten“ lassen sie sich löschen.</div>':''}
+ <div class="tiles">
+  <button class="tile t-fam" data-go="family">${ic('people')}<div class="famrow"><div><div class="tl">Familie anrufen</div><div class="ts">${n?n+(n===1?' Person':' Personen'):'Noch niemand eingetragen'}</div></div><div class="faces">${D.contacts.slice(0,4).map(c=>av(c)).join('')}</div></div></button>
+  <button class="tile t-pho" data-go="photos">${ic('photo')}<div><div class="tl">Fotos</div><div class="ts">${D.photos.length} Bilder</div></div></button>
+  <button class="tile t-med" data-go="meds">${ic('pill')}<div><div class="tl">Tabletten</div><div class="ts">${medTxt}</div></div></button>
+  <button class="tile t-sos" data-go="sos">${ic('sos')}<div><div class="tl">Notfall</div><div class="ts">112 und Familie</div></div></button>
+ </div>
+ <button class="setup-link" data-act="setup">${ic('gear')} Einrichten (für die Familie)</button>`;
+};
+
+V.family=()=>bar('Familie')+(D.contacts.length?D.contacts.map(c=>`<div class="card person">${av(c)}<div><div class="nm">${esc(c.name)}</div><div class="rl">${esc(c.rel)}</div><div class="num mono">${esc(c.phone)}</div></div>
+ <div class="acts"><a class="btn b-call" href="${esc(telHref(c.phone))}">${ic('phone')} Anrufen</a>${c.wa?`<a class="btn b-video" href="https://wa.me/${esc(waNum(c.phone))}" rel="noopener">${ic('video')} Video</a>`:''}</div></div>`).join('')+'<p class="hint">„Video“ öffnet WhatsApp. Dort oben auf die kleine Kamera tippen.</p>':`<div class="empty">Noch keine Kontakte.<br>Die Familie trägt sie unter „Einrichten“ ein.</div>`);
+
+V.photos=()=>{
+ if(!D.photos.length)return bar('Fotos')+`<div class="empty">Noch keine Fotos.<br>Die Familie fügt sie unter „Einrichten“ hinzu.</div>`;
+ phIdx=(phIdx+D.photos.length)%D.photos.length;const p=D.photos[phIdx];
+ return bar('Fotos')+`<div class="photo" id="ph"><img src="${IMG.get(p.img)||''}" alt="${esc(p.cap||'Foto')}"></div>
+ <div class="cap">${esc(p.cap||'')}</div>
+ <div class="nav3"><button data-act="ph:-1" aria-label="Vorheriges Foto">${ic('left')}<span class="wide">Vorheriges</span></button><div class="cnt mono">${phIdx+1} / ${D.photos.length}</div><button data-act="ph:1" aria-label="Nächstes Foto"><span class="wide">Nächstes</span>${ic('right')}</button></div>
+ <button class="show" data-act="show">${showTimer?'■ Diashow anhalten':'▶ Diashow starten'}</button>`;
+};
+
+V.meds=()=>{
+ const ds=doses(),tk=takenLog(),now=nowMin(),done=ds.filter(d=>tk[d.key]).length;
+ if(!ds.length)return bar('Tabletten')+`<div class="empty">Noch keine Tabletten eingetragen.<br>Die Familie trägt sie unter „Einrichten“ ein.</div>`;
+ return bar('Tabletten heute')+`<div class="prog">${done} von ${ds.length} genommen</div>`+ds.map(d=>{
+  const t=tk[d.key],due=!t&&toMin(d.t)<=now;
+  return `<div class="card dose${due?' due':''}${t?' done':''}"><div class="tm mono">${esc(d.t)}</div><div><div class="mn">${esc(d.m.name)}</div><div class="md">${esc([d.m.amount,d.m.note].filter(Boolean).join(' · '))}</div>${due?'<div class="flag">Jetzt fällig</div>':''}</div>
+  ${t?`<div class="done-row"><span>${ic('check')} Genommen um ${new Date(t).toTimeString().slice(0,5)}</span><button class="undo" data-act="undo:${d.key}">Rückgängig</button></div>`:`<button class="go" data-act="take:${d.key}">${ic('check')} Genommen</button>`}</div>`}).join('');
+};
+
+V.sos=()=>{
+ const c=contact(D.em.contact)||D.contacts[0],e=D.em,meds=D.meds.map(m=>m.name+(m.amount?' ('+m.amount+')':'')).join(', ');
+ const rows=[['Name',e.name||D.set.owner],['Adresse',e.address],['Blutgruppe',e.blood],['Allergien',e.allergies],['Krankheiten',e.illness],['Tabletten',meds],['Wichtig',e.notes]].filter(r=>r[1]);
+ return bar('Notfall')+`<a class="btn sos112" href="tel:112"><span class="big mono">112</span><span>Notruf anrufen</span><span class="sub">Rettungsdienst und Feuerwehr</span></a>
+ ${c?`<a class="btn rel" href="${esc(telHref(c.phone))}">${av(c)}<span>${esc(c.name)} anrufen<small>${esc(c.rel)} · <span class="mono">${esc(c.phone)}</span></small></span></a>`:''}
+ ${rows.length?`<div class="card"><h2 style="margin:0;font-size:1.4rem">Meine Angaben für den Notarzt</h2><dl class="info">${rows.map(r=>`<dt>${r[0]}</dt><dd>${esc(r[1])}</dd>`).join('')}</dl></div>`:''}`;
+};
+
+/* PIN */
+let pinBuf='',pinFirst='',pinMsg='',pinTries=0;
+V.pin=()=>{const m=view.a.mode;const title=m==='new'?'Neue PIN festlegen':m==='confirm'?'PIN noch einmal eingeben':'PIN eingeben';
+ const sub=m==='new'?'4 Ziffern, die sich die Familie merkt.':m==='confirm'?'Zur Sicherheit noch einmal.':'Nur für die Familie: zum Einrichten.';
+ return bar('Einrichten')+`<div class="pin"><h2 style="font-size:1.6rem;margin:.2rem 0">${title}</h2><div class="hint">${sub}</div>
+ <div class="dots" aria-label="${pinBuf.length} von 4 Ziffern">${[0,1,2,3].map(i=>`<i class="${i<pinBuf.length?'f':''}"></i>`).join('')}</div><div class="msg" role="alert">${esc(pinMsg)}</div>
+ <div class="keys">${[1,2,3,4,5,6,7,8,9].map(n=>`<button class="mono" data-act="k:${n}">${n}</button>`).join('')}<button data-act="kdel" aria-label="Löschen">⌫</button><button class="mono" data-act="k:0">0</button><button data-act="back" aria-label="Abbrechen" style="font-size:1.1rem">Abbr.</button></div>
+ ${m==='enter'&&pinTries>=5?`<div class="card" style="margin-top:1.4rem;text-align:left"><b>PIN vergessen?</b><p class="hint">Dann alles löschen und neu einrichten. Kontakte, Fotos und Tabletten gehen dabei verloren.</p><button class="danger" data-act="wipe" data-confirm="Wirklich alles löschen?">Alles löschen</button></div>`:''}</div>`};
+async function pinKey(k){
+ if(k==='del'){pinBuf=pinBuf.slice(0,-1);pinMsg='';return render()}
+ if(pinBuf.length>=4)return;pinBuf+=k;pinMsg='';render();if(pinBuf.length<4)return;
+ const m=view.a.mode,code=pinBuf;pinBuf='';
+ if(m==='new'){pinFirst=code;view.a={...view.a,mode:'confirm'};return render()}
+ if(m==='confirm'){if(code!==pinFirst){pinMsg='Die PINs waren verschieden. Bitte neu festlegen.';view.a={...view.a,mode:'new'};return render()}D.pin=await sha(code);await save();unlocked=true;view={v:'s-main'};return render()}
+ if(await sha(code)===D.pin){pinTries=0;unlocked=true;view={v:'s-main'};return render()}
+ pinTries++;pinMsg='Falsche PIN. Bitte noch einmal.';render();
+}
+function openSetup(){if(unlocked)return go('s-main');pinBuf='';pinMsg='';go('pin',{mode:D.pin?'enter':'new'})}
+
+/* ---------- Einrichten ---------- */
+V['s-main']=()=>bar('Einrichten')+`<div class="rows">
+ <button class="row" data-go="s-contacts">Kontakte <span class="c">${D.contacts.length}</span></button>
+ <button class="row" data-go="s-photos">Fotos <span class="c">${D.photos.length}</span></button>
+ <button class="row" data-go="s-meds">Tabletten <span class="c">${D.meds.length}</span></button>
+ <button class="row" data-go="s-em">Notfall-Angaben <span class="c">›</span></button>
+ <button class="row" data-go="s-look">Name und Anzeige <span class="c">›</span></button>
+ <button class="row" data-go="s-data">PIN, Sichern, Löschen <span class="c">›</span></button>
+ <button class="primary" data-act="home" style="margin-top:.6rem">${ic('check')} Fertig</button></div>`;
+
+V['s-contacts']=()=>bar('Kontakte')+`<button class="primary" data-act="c-new" style="margin-bottom:1rem">+ Kontakt hinzufügen</button>`+D.contacts.map((c,i)=>`<div class="card person">${av(c)}<div><div class="nm">${esc(c.name)}</div><div class="rl">${esc(c.rel)}</div><div class="num mono">${esc(c.phone)}${c.wa?' · WhatsApp':''}</div></div>
+ <div class="line" style="grid-column:1/-1"><button class="ghost sm" data-act="c-edit:${c.id}">Ändern</button><button class="ghost sm" data-act="mv:contacts:${i}:-1" ${i?'':'disabled'} aria-label="Nach oben">↑</button><button class="ghost sm" data-act="mv:contacts:${i}:1" ${i<D.contacts.length-1?'':'disabled'} aria-label="Nach unten">↓</button></div></div>`).join('');
+
+V['s-contact']=()=>{const c=edit;return bar(c.isNew?'Neuer Kontakt':'Kontakt ändern')+`<div class="card" style="display:flex;gap:1rem;align-items:center;flex-wrap:wrap">${av({name:c.name,img:c.img})}<div class="line"><span class="btn ghost file">Foto wählen<input type="file" accept="image/*" id="c-file"></span>${c.img?'<button class="ghost sm" data-act="c-nopic">Foto entfernen</button>':''}</div></div>
+ <label class="f" for="c-name">Name</label><input type="text" id="c-name" value="${esc(c.name)}" placeholder="z. B. Anna">
+ <label class="f" for="c-rel">Wer ist das?</label><input type="text" id="c-rel" value="${esc(c.rel)}" placeholder="z. B. Tochter">
+ <label class="f" for="c-phone">Telefonnummer</label><input type="tel" id="c-phone" value="${esc(c.phone)}" placeholder="z. B. 0151 1234567">
+ <label class="chk"><input type="checkbox" id="c-wa" ${c.wa?'checked':''}> Diese Nummer hat WhatsApp (für Video)</label>
+ <div class="msg" id="c-msg"></div>
+ <div class="btns"><button class="primary" data-act="c-save">Speichern</button>${c.isNew?'':`<button class="danger" data-act="c-del" data-confirm="Wirklich löschen?">Löschen</button>`}</div>`};
+
+V['s-photos']=()=>bar('Fotos')+`<span class="btn primary file" style="margin-bottom:.6rem">+ Fotos hinzufügen<input type="file" accept="image/*" multiple id="p-file"></span>
+ <p class="hint" id="p-msg">Mehrere Fotos auf einmal sind möglich. Die Bildunterschrift erscheint groß unter dem Foto.</p>
+ <div class="thumbs">${D.photos.map((p,i)=>`<div class="thumb"><img src="${IMG.get(p.img)||''}" alt=""><input type="text" data-cap="${p.id}" value="${esc(p.cap)}" placeholder="Bildunterschrift" aria-label="Bildunterschrift"><div class="line"><button class="ghost sm" data-act="mv:photos:${i}:-1" ${i?'':'disabled'} aria-label="Nach vorne">↑</button><button class="ghost sm" data-act="mv:photos:${i}:1" ${i<D.photos.length-1?'':'disabled'} aria-label="Nach hinten">↓</button><button class="danger sm" data-act="p-del:${p.id}" data-confirm="Sicher?">Löschen</button></div></div>`).join('')}</div>`;
+
+V['s-meds']=()=>bar('Tabletten')+`<button class="primary" data-act="m-new" style="margin-bottom:1rem">+ Tablette hinzufügen</button>`+D.meds.map(m=>`<div class="card"><div style="font-size:1.4rem;font-weight:700">${esc(m.name)}</div><div class="hint">${esc([m.amount,m.note].filter(Boolean).join(' · '))}</div><div class="mono" style="font-size:1.2rem;margin:.3rem 0">${(m.times||[]).map(esc).join(' · ')} Uhr</div><button class="ghost sm" data-act="m-edit:${m.id}">Ändern</button></div>`).join('')+`<p class="hint">Die Erinnerung erscheint zur Uhrzeit, solange die App geöffnet ist. Am besten die App offen lassen oder zusätzlich einen Wecker stellen.</p>`;
+
+V['s-med']=()=>{const m=edit;return bar(m.isNew?'Neue Tablette':'Tablette ändern')+`
+ <label class="f" for="m-name">Name (so, wie Oma sie kennt)</label><input type="text" id="m-name" value="${esc(m.name)}" placeholder="z. B. Blutdruck-Tablette">
+ <label class="f" for="m-amount">Wie viel?</label><input type="text" id="m-amount" value="${esc(m.amount)}" placeholder="z. B. 1 Tablette">
+ <label class="f" for="m-note">Hinweis</label><input type="text" id="m-note" value="${esc(m.note)}" placeholder="z. B. zum Frühstück, mit Wasser">
+ <label class="f">Uhrzeiten</label>${m.times.map((t,i)=>`<div class="line" style="margin-bottom:.5rem"><input type="time" data-time="${i}" value="${esc(t)}" aria-label="Uhrzeit ${i+1}"><button class="ghost sm" data-act="m-rmt:${i}" aria-label="Uhrzeit entfernen">Entfernen</button></div>`).join('')}
+ <button class="ghost sm" data-act="m-addt">+ Uhrzeit</button><div class="msg" id="m-msg"></div>
+ <div class="btns"><button class="primary" data-act="m-save">Speichern</button>${m.isNew?'':`<button class="danger" data-act="m-del" data-confirm="Wirklich löschen?">Löschen</button>`}</div>`};
+
+V['s-em']=()=>{const e=D.em,f=(id,l,ph)=>`<label class="f" for="e-${id}">${l}</label><input type="text" id="e-${id}" value="${esc(e[id])}" placeholder="${ph}">`;
+ return bar('Notfall-Angaben')+`<label class="f" for="e-contact">Angehöriger für den Notfall-Knopf</label><select id="e-contact">${D.contacts.map(c=>`<option value="${c.id}" ${c.id===e.contact?'selected':''}>${esc(c.name)} (${esc(c.rel)})</option>`).join('')||'<option value="">Erst einen Kontakt anlegen</option>'}</select>
+ ${f('name','Vollständiger Name','z. B. Hildegard Schulz')}${f('address','Adresse','Straße, Hausnummer, Ort')}${f('blood','Blutgruppe','z. B. A positiv')}${f('allergies','Allergien','z. B. Penicillin')}${f('illness','Krankheiten','z. B. Diabetes, Herzschwäche')}${f('notes','Sonst wichtig','z. B. Herzschrittmacher, Hausarzt Dr. Weber')}
+ <p class="hint">Die Tabletten werden automatisch dazu angezeigt.</p><div class="msg" id="e-msg"></div><button class="primary" data-act="e-save" style="margin-top:1rem">Speichern</button>`};
+
+const seg=(key,opts)=>`<div class="seg">${opts.map(([v,l])=>`<button aria-pressed="${D.set[key]===v}" data-act="set:${key}:${v}">${l}</button>`).join('')}</div>`;
+V['s-look']=()=>bar('Name und Anzeige')+`<label class="f" for="o-name">Wie soll die App grüßen?</label><div class="line"><input type="text" id="o-name" value="${esc(D.set.owner)}" placeholder="z. B. Oma Hilde"><button class="ghost sm" data-act="o-save">Speichern</button></div>
+ <label class="f">Schriftgröße</label>${seg('size',[['l','Groß'],['xl','Sehr groß']])}
+ <label class="f">Farben</label>${seg('look',[['light','☀ Hell'],['dark','☾ Dunkel'],['auto','◐ Automatisch']])}
+ <label class="f">Ton bei der Tabletten-Erinnerung</label>${seg('tone',[[true,'An'],[false,'Aus']])}
+ <label class="f">Hinweis auf dem Handy</label><button class="ghost" data-act="notif" style="width:100%">Benachrichtigungen erlauben</button><p class="hint" id="n-msg">Damit erscheint die Erinnerung auch, wenn die App im Hintergrund offen ist. Das klappt nicht auf jedem Handy.</p>`;
+
+V['s-data']=()=>bar('PIN, Sichern, Löschen')+`<div class="rows">
+ <button class="row" data-act="pin-change">PIN ändern <span class="c">›</span></button>
+ <button class="row" data-act="export">Daten sichern (Datei speichern) <span class="c">›</span></button>
+ <span class="btn row file">Gesicherte Daten laden <span class="c">›</span><input type="file" accept="application/json,.json" id="i-file"></span>
+ <p class="hint" id="d-msg">Tipp: Nach dem Einrichten einmal sichern. So geht nichts verloren, wenn das Handy wechselt.</p>
+ ${D.demo?'<button class="row" data-act="wipe-demo" data-confirm="Beispiele wirklich löschen?">Beispiel-Daten löschen <span class="c">›</span></button>':''}
+ <button class="danger" data-act="wipe" data-confirm="Wirklich ALLES löschen?">Alles löschen</button></div>`;
+
+/* ---------- Zeichnen ---------- */
+function render(){
+ applyLook();
+ if(String(view.v).startsWith('s-')&&!unlocked)view={v:'home'};
+ const v=(!D.started&&view.v==='home')?'welcome':view.v;
+ $('#app').innerHTML=V[v]();
+ if(view.v==='photos')bindSwipe();
+}
+
+/* ---------- Bedienung ---------- */
+function arm(btn){if(btn.dataset.armed)return true;btn.dataset.armed='1';const old=btn.textContent;btn.textContent=btn.dataset.confirm;setTimeout(()=>{if(btn.isConnected){delete btn.dataset.armed;btn.textContent=old}},4000);return false}
+const val=id=>($('#'+id)?.value||'').trim();
+const say=(id,t)=>{const el=$('#'+id);if(el)el.textContent=t};
+
+document.addEventListener('click',async e=>{
+ const g=e.target.closest('[data-go]');if(g){go(g.dataset.go);return}
+ const b=e.target.closest('[data-act]');if(!b)return;
+ if(b.dataset.confirm&&!arm(b))return;
+ const [a,...p]=b.dataset.act.split(':');
+ unlockAudio();
+ switch(a){
+ case 'back':back();break;
+ case 'home':home();break;
+ case 'setup':D.started=true;await save();stack=[];view={v:'home'};openSetup();break;
+ case 'demo':await loadDemo();home();break;
+ case 'ph':phIdx+=+p[0];render();break;
+ case 'show':toggleShow();break;
+ case 'take':LOG[today()]={...takenLog(),[p.slice(0).join(':')]:Date.now()};await saveLog();hideAlarm(p.join(':'));render();break;
+ case 'undo':{const t={...takenLog()};delete t[p.join(':')];LOG[today()]=t;await saveLog();render();break}
+ case 'k':pinKey(p[0]);break;
+ case 'kdel':pinKey('del');break;
+ case 'c-new':edit={isNew:true,id:uid(),name:'',rel:'',phone:'',wa:true,img:''};go('s-contact');break;
+ case 'c-edit':edit={...contact(p[0])};go('s-contact');break;
+ case 'c-nopic':keepContactForm();edit.img='';render();break;
+ case 'c-save':{keepContactForm();if(!edit.name||!edit.phone){say('c-msg','Bitte Name und Telefonnummer eintragen.');break}
+  const old=contact(edit.id);if(old&&old.img&&old.img!==edit.img)await dropImg(old.img);
+  const c={id:edit.id,name:edit.name,rel:edit.rel,phone:edit.phone,wa:edit.wa,img:edit.img};
+  if(old)D.contacts[D.contacts.indexOf(old)]=c;else D.contacts.push(c);
+  if(!D.em.contact)D.em.contact=c.id;await save();back();break}
+ case 'c-del':{const c=contact(edit.id);await dropImg(c&&c.img);D.contacts=D.contacts.filter(x=>x.id!==edit.id);if(D.em.contact===edit.id)D.em.contact=D.contacts[0]?.id||'';await save();back();break}
+ case 'mv':{const arr=D[p[0]],i=+p[1],j=i+(+p[2]);if(j<0||j>=arr.length)break;[arr[i],arr[j]]=[arr[j],arr[i]];await save();render();break}
+ case 'p-del':{const ph=D.photos.find(x=>x.id===p[0]);if(ph)await dropImg(ph.img);D.photos=D.photos.filter(x=>x.id!==p[0]);await save();render();break}
+ case 'm-new':edit={isNew:true,id:uid(),name:'',amount:'1 Tablette',note:'',times:['08:00']};go('s-med');break;
+ case 'm-edit':{const m=D.meds.find(x=>x.id===p[0]);edit={...m,times:[...m.times]};go('s-med');break}
+ case 'm-addt':keepMedForm();edit.times.push('12:00');render();break;
+ case 'm-rmt':keepMedForm();edit.times.splice(+p[0],1);render();break;
+ case 'm-save':{keepMedForm();const times=[...new Set(edit.times.filter(Boolean))].sort();if(!edit.name||!times.length){say('m-msg','Bitte Name und mindestens eine Uhrzeit eintragen.');break}
+  const m={id:edit.id,name:edit.name,amount:edit.amount,note:edit.note,times};const i=D.meds.findIndex(x=>x.id===m.id);if(i>=0)D.meds[i]=m;else D.meds.push(m);await save();back();break}
+ case 'm-del':D.meds=D.meds.filter(x=>x.id!==edit.id);await save();back();break;
+ case 'e-save':['name','address','blood','allergies','illness','notes'].forEach(k=>D.em[k]=val('e-'+k));D.em.contact=val('e-contact');await save();say('e-msg','✓ Gespeichert');break;
+ case 'o-save':D.set.owner=val('o-name');await save();b.textContent='✓ Gespeichert';break;
+ case 'set':{let v=p[1];if(v==='true')v=true;if(v==='false')v=false;D.set[p[0]]=v;await save();render();break}
+ case 'notif':try{const r=await Notification.requestPermission();say('n-msg',r==='granted'?'✓ Erlaubt.':'Nicht erlaubt. Das lässt sich später in den Handy-Einstellungen ändern.')}catch(err){say('n-msg','Dieses Gerät unterstützt das hier leider nicht.')}break;
+ case 'pin-change':pinBuf='';pinMsg='';go('pin',{mode:'new'});break;
+ case 'export':exportData();break;
+ case 'wipe-demo':await wipe(true);break;
+ case 'wipe':await wipe(false);break;
+ case 'alarm-later':snooze[p.join(':')]=Date.now()+10*60000;hideAlarm();break;
+ }
+});
+document.addEventListener('change',async e=>{
+ const t=e.target;
+ if(t.id==='c-file'&&t.files[0]){keepContactForm();try{const url=await readImg(t.files[0],480);edit.img=await putImg(url)}catch(err){}render()}
+ if(t.id==='p-file'&&t.files.length){say('p-msg','Fotos werden geladen …');for(const f of t.files){try{const url=await readImg(f,1400);D.photos.push({id:uid(),cap:'',img:await putImg(url)})}catch(err){}}await save();render()}
+ if(t.dataset.cap){const ph=D.photos.find(x=>x.id===t.dataset.cap);if(ph){ph.cap=t.value.trim();await save()}}
+ if(t.id==='i-file'&&t.files[0])importData(t.files[0]);
+});
+function keepContactForm(){if(!$('#c-name'))return;edit.name=val('c-name');edit.rel=val('c-rel');edit.phone=val('c-phone');edit.wa=$('#c-wa').checked}
+function keepMedForm(){if(!$('#m-name'))return;edit.name=val('m-name');edit.amount=val('m-amount');edit.note=val('m-note');edit.times=[...document.querySelectorAll('[data-time]')].map(x=>x.value)}
+
+/* Fotos: Wischen, Pfeiltasten, Diashow */
+function bindSwipe(){const el=$('#ph');if(!el)return;let x0=null;el.addEventListener('pointerdown',e=>x0=e.clientX);el.addEventListener('pointerup',e=>{if(x0===null)return;const dx=e.clientX-x0;x0=null;if(Math.abs(dx)>50){phIdx+=dx<0?1:-1;render()}})}
+addEventListener('keydown',e=>{if(view.v!=='photos')return;if(e.key==='ArrowRight'){phIdx++;render()}if(e.key==='ArrowLeft'){phIdx--;render()}});
+function toggleShow(){if(showTimer)stopShow();else showTimer=setInterval(()=>{if(view.v!=='photos')return stopShow();phIdx++;render()},6000);render()}
+function stopShow(){clearInterval(showTimer);showTimer=null}
+
+/* Tabletten-Erinnerung */
+const snooze={};let actx=null,alarmKey='';
+function unlockAudio(){try{if(!actx)actx=new (window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume()}catch(e){}}
+function beep(){if(!D.set.tone||!actx)return;try{[0,.5,1].forEach(o=>{const t=actx.currentTime+o,os=actx.createOscillator(),g=actx.createGain();os.frequency.value=660;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.25,t+.05);g.gain.linearRampToValueAtTime(0,t+.35);os.connect(g).connect(actx.destination);os.start(t);os.stop(t+.4)})}catch(e){}}
+function checkAlarm(){
+ if(alarmKey)return;const tk=takenLog(),now=nowMin(),ms=Date.now();
+ const d=doses().find(x=>!tk[x.key]&&toMin(x.t)<=now&&now-toMin(x.t)<180&&!(snooze[x.key]>ms));if(!d)return;
+ alarmKey=d.key;const box=$('#alarm');
+ box.innerHTML=`<div class="box" role="alertdialog" aria-labelledby="al-h"><div class="tm mono">${esc(d.t)}</div><h2 id="al-h">Zeit für Ihre Tablette</h2><p><b>${esc(d.m.name)}</b><br>${esc([d.m.amount,d.m.note].filter(Boolean).join(' · '))}</p><button class="go" data-act="take:${d.key}">${ic('check')} Genommen</button><button class="later" data-act="alarm-later:${d.key}">In 10 Minuten erinnern</button></div>`;
+ box.hidden=false;beep();
+ try{if(document.hidden&&Notification.permission==='granted')new Notification('Zeit für Ihre Tablette',{body:d.m.name+' · '+d.t+' Uhr',icon:'icons/icon-192.png'})}catch(e){}
+}
+function hideAlarm(k){if(k&&k!==alarmKey)return;alarmKey='';$('#alarm').hidden=true}
+
+/* Sichern / Laden */
+function exportData(){try{const imgs={};[...D.contacts,...D.photos].forEach(x=>{if(x.img)imgs[x.img]=IMG.get(x.img)});const blob=new Blob([JSON.stringify({app:'oma-bruecke',v:1,data:{...D,pin:''},imgs})],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='oma-bruecke-sicherung-'+today()+'.json';document.body.appendChild(a);a.click();a.remove();say('d-msg','Die Datei wird gespeichert. Falls nichts passiert: Dieses Gerät erlaubt das Speichern hier nicht.')}catch(e){say('d-msg','Speichern klappt auf diesem Gerät leider nicht.')}}
+function importData(file){const r=new FileReader();r.onload=async()=>{try{const j=JSON.parse(r.result);if(j.app!=='oma-bruecke')throw 0;const pin=D.pin;await DB.clear();IMG.clear();for(const [k,v] of Object.entries(j.imgs||{})){if(v){IMG.set(k,v);await DB.set(k,v)}}D={...fresh(),...j.data,pin,started:true};await save();await saveLog();say('d-msg','✓ Daten geladen.');render()}catch(e){say('d-msg','Diese Datei passt nicht. Bitte eine Sicherung der Oma-Brücke wählen.')}};r.readAsText(file)}
+async function wipe(demoOnly){
+ if(demoOnly){for(const x of [...D.contacts,...D.photos])await dropImg(x.img);const keep=D;D={...fresh(),pin:keep.pin,set:keep.set,started:true};await save();render();return}
+ await DB.clear();IMG.clear();D=fresh();LOG={};unlocked=false;pinTries=0;home();
+}
+
+/* Beispiel-Daten (gezeichnete Bilder statt echter Fotos) */
+const svgUrl=s=>'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s);
+const face=(bg,hair,skin)=>svgUrl(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="${bg}"/><circle cx="50" cy="112" r="40" fill="${hair==='#e9e9e9'?'#5b7083':'#f2f2f2'}"/><circle cx="50" cy="46" r="22" fill="${skin}"/><path d="M27 44c0-16 10-24 23-24s23 8 23 24c-6-8-14-11-23-11s-17 3-23 11z" fill="${hair}"/><circle cx="42" cy="48" r="2.4" fill="#222"/><circle cx="58" cy="48" r="2.4" fill="#222"/><path d="M43 57q7 6 14 0" stroke="#222" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>`);
+const scene=(sky1,sky2,ground,extra)=>svgUrl(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300"><defs><linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${sky1}"/><stop offset="1" stop-color="${sky2}"/></linearGradient></defs><rect width="400" height="300" fill="url(#s)"/>${extra}<path d="M0 220q100-40 200 0t200 0v80H0z" fill="${ground}"/></svg>`);
+async function loadDemo(){
+ const mk=async(name,rel,phone,wa,img)=>({id:uid(),name,rel,phone,wa,img:await putImg(img)});
+ D.contacts=[await mk('Anna','Tochter','030 23125 101',true,face('#cfe0ff','#7a4a26','#f1c9a5')),await mk('Lukas','Enkel','030 23125 102',true,face('#d8f3dc','#2b2b2b','#e0b48f')),await mk('Peter','Sohn','030 23125 103',true,face('#ffe1c7','#a8a8a8','#f3cfb0')),await mk('Frau Weber','Nachbarin','030 23125 104',false,face('#eadcff','#e9e9e9','#f6d7bd'))];
+ const ph=async(cap,img)=>({id:uid(),cap,img:await putImg(img)});
+ D.photos=[await ph('Sommer am See',scene('#7ec8ff','#d9f1ff','#3f8f4f','<circle cx="320" cy="70" r="30" fill="#ffd34d"/><rect y="200" width="400" height="40" fill="#2f7fd0"/><path d="M60 200l40-70 40 70z" fill="#5a7d5a"/>')),await ph('Lukas im Garten',scene('#a6d8ff','#eef8ff','#4caf50','<circle cx="80" cy="60" r="26" fill="#ffd34d"/><circle cx="300" cy="150" r="45" fill="#2e7d32"/><rect x="292" y="180" width="16" height="50" fill="#6d4c41"/><circle cx="200" cy="185" r="14" fill="#f1c9a5"/><rect x="188" y="198" width="24" height="30" rx="6" fill="#e53935"/>')),await ph('Annas Geburtstag',scene('#ffd9e6','#fff4f8','#f3c8a0','<rect x="140" y="140" width="120" height="70" rx="8" fill="#fff"/><rect x="140" y="160" width="120" height="14" fill="#e91e63"/><rect x="170" y="110" width="6" height="30" fill="#42a5f5"/><rect x="197" y="110" width="6" height="30" fill="#66bb6a"/><rect x="224" y="110" width="6" height="30" fill="#ffca28"/><circle cx="173" cy="104" r="5" fill="#ff9800"/><circle cx="200" cy="104" r="5" fill="#ff9800"/><circle cx="227" cy="104" r="5" fill="#ff9800"/>')),await ph('Weihnachten zu Hause',scene('#1d2b53','#3a4a7a','#e8eef7','<path d="M200 60l50 90h-25l35 60H140l35-60h-25z" fill="#2e7d32"/><rect x="190" y="210" width="20" height="20" fill="#6d4c41"/><circle cx="200" cy="58" r="8" fill="#ffd34d"/><circle cx="185" cy="140" r="5" fill="#e53935"/><circle cx="215" cy="175" r="5" fill="#ffd34d"/><circle cx="60" cy="50" r="2" fill="#fff"/><circle cx="330" cy="80" r="2" fill="#fff"/><circle cx="110" cy="100" r="2" fill="#fff"/>'))];
+ D.meds=[{id:uid(),name:'Blutdruck-Tablette',amount:'1 Tablette',note:'zum Frühstück',times:['08:00']},{id:uid(),name:'Zucker-Tablette',amount:'1 Tablette',note:'zum Essen',times:['08:00','18:00']},{id:uid(),name:'Vitamin D',amount:'1 Kapsel',note:'zum Mittagessen',times:['12:30']}];
+ D.em={contact:D.contacts[0].id,name:'Hildegard Schulz',address:'Lindenstraße 12, 10115 Berlin',blood:'A positiv',allergies:'Penicillin',illness:'Bluthochdruck, Diabetes Typ 2',notes:'Hausarzt: Dr. Weber, 030 23125 199'};
+ D.set.owner='Oma Hilde';D.demo=true;D.started=true;
+ await save();
+}
+
+/* ---------- Start ---------- */
+(async()=>{
+ await DB.open();
+ try{const d=await DB.get('data');if(d)D={...fresh(),...d,set:{...fresh().set,...(d.set||{})},em:{...fresh().em,...(d.em||{})}};LOG=(await DB.get('log'))||{};
+  for(const x of [...D.contacts,...D.photos]){if(x.img){const u=await DB.get(x.img);if(u)IMG.set(x.img,u)}}}catch(e){}
+ const t=today();Object.keys(LOG).forEach(k=>{if(k<t&&Object.keys(LOG).length>14)delete LOG[k]});
+ render();
+ setInterval(()=>{const c=$('#clk');if(view.v==='home'&&D.started)render();checkAlarm()},20000);
+ setTimeout(checkAlarm,1500);
+ document.addEventListener('pointerdown',unlockAudio,{once:true});
+ if('serviceWorker' in navigator&&/kompassapps\.de$/.test(location.hostname)){navigator.serviceWorker.register('sw.js').catch(()=>{})}
+})();
+}
+</script>
+
+</body>
+</html>
