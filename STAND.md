@@ -23,17 +23,18 @@ Zuletzt bearbeitet: 03.12.2026
 - Keine Shorts und Reels (so von Tekin gewünscht).
 
 ## Offen / als Nächstes
-1. Nach Tekins „erledigt“: Repo BayTek1982/oma hinzufügen, den Inhalt von `site/` hochladen und GitHub Pages einschalten.
-2. Danach HTTPS erzwingen (Anleitung an Tekin) und die App am echten Handy prüfen: Anruf, WhatsApp, Installieren, Erinnerung.
+1. Tekin schaltet GitHub Pages ein (Branch main, Ordner / , Domain oma.kompassapps.de, HTTPS erzwingen). Claude kann das von der Cloud-Sitzung aus nicht: Die Pages-Schnittstelle ist dort gesperrt.
+2. Danach die App am echten Handy prüfen: Anruf, WhatsApp, Installieren, Erinnerung.
 
 ## Warten auf Tekin
-- GitHub-Repo „oma“ anlegen und den DNS-Eintrag bei INWX setzen, dann „erledigt“ melden.
+- GitHub Pages einschalten: https://github.com/BayTek1982/oma/settings/pages
+- Repo und DNS-Eintrag sind laut Tekin erledigt (03.12.2026). Alle Dateien sind hochgeladen (Branch main).
 
 ## Verbrauch bisher
 - 03.12.2026 · Konzept, Bau, Test, Artefakt, Webseiten-Dateien · Opus, hoch · geschätzt ca. 10–15 % des 5-Stunden-Fensters (nicht gemessen)
 
 ## Wo liegt was
 - Im Repo liegt die fertige Webseiten-Fassung. Die Artefakt-Fassung (ohne HTML-Grundgerüst) und `bauen.py` lagen in der Cloud-Sitzung unter `oma/`.
-- Webseite: `oma/site/` → https://oma.kompassapps.de (noch nicht online)
+- Webseite: `oma/site/` → https://oma.kompassapps.de (Dateien hochgeladen, wartet auf GitHub Pages)
 - Artefakt: https://claude.ai/artifact/V9Ds6eKcfddWtWVFgcLpRv
 - Hinweis: Im Artefakt funktionieren „Daten sichern“ (Download) und Anrufe eventuell nicht. Auf der Webseite schon.
