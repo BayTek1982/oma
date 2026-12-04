@@ -1,5 +1,5 @@
 // Oma-Brücke Service Worker: App funktioniert auch ohne Internet.
-const CACHE = 'oma-v2';
+const CACHE = 'oma-v3';
 const FILES = ['./', './index.html', './manifest.json', './icons/icon-192.png', './icons/icon-512.png', './icons/icon-180.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
